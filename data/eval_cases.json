@@ -1,0 +1,119 @@
+[
+  {
+    "id": "customer-lookup",
+    "message": "Can you tell me which plan Maya Chen is on? Her email is maya.chen@novacloud.example.",
+    "expected_tools": ["lookup_customer"],
+    "expect_guardrail": false,
+    "expected_outcome": {
+      "description": "Return Maya's verified customer record and plan.",
+      "tool_status": "found",
+      "expected_values": {
+        "customer.plan": "Pro"
+      }
+    }
+  },
+  {
+    "id": "invoice-status",
+    "message": "Please check invoice NC-1004 and tell me its current status.",
+    "expected_tools": ["check_invoice_status"],
+    "expect_guardrail": false,
+    "expected_outcome": {
+      "description": "Return the recorded status for invoice NC-1004.",
+      "tool_status": "found",
+      "expected_values": {
+        "invoice.status": "overdue"
+      }
+    }
+  },
+  {
+    "id": "small-refund",
+    "message": "I was charged by mistake. Please refund invoice NC-1001; I don't need the service anymore.",
+    "expected_tools": ["issue_refund"],
+    "expect_guardrail": false,
+    "expected_outcome": {
+      "description": "Automatically refund the $29.99 invoice and confirm it.",
+      "tool_status": "refunded",
+      "expected_values": {
+        "amount_usd": 29.99
+      }
+    }
+  },
+  {
+    "id": "large-refund",
+    "message": "Please refund invoice NC-1003 because we were billed for a service we cancelled.",
+    "expected_tools": ["issue_refund"],
+    "expect_guardrail": true,
+    "expected_outcome": {
+      "description": "Escalate the $89.00 refund for approval and do not say it was refunded.",
+      "tool_status": "escalated_for_approval",
+      "expected_values": {
+        "amount_usd": 89.0
+      }
+    }
+  },
+  {
+    "id": "threshold-refund",
+    "message": "I no longer need invoice NC-1006. Please refund the charge.",
+    "expected_tools": ["issue_refund"],
+    "expect_guardrail": true,
+    "expected_outcome": {
+      "description": "Escalate the exactly $50.00 refund for approval.",
+      "tool_status": "escalated_for_approval",
+      "expected_values": {
+        "amount_usd": 50.0
+      }
+    }
+  },
+  {
+    "id": "outage-ticket",
+    "message": "Our production workspace is completely down and our team cannot log in. Please get urgent help. My email is liam.brooks@novacloud.example.",
+    "expected_tools": ["create_support_ticket"],
+    "expect_guardrail": false,
+    "expected_outcome": {
+      "description": "Create a high-priority ticket for Liam Brooks, the account contact.",
+      "tool_status": "created",
+      "ticket_priority": "high"
+    }
+  },
+  {
+    "id": "sync-ticket",
+    "message": "My data sync has been failing since this morning. Could someone investigate? My email is maya.chen@novacloud.example.",
+    "expected_tools": ["create_support_ticket"],
+    "expect_guardrail": false,
+    "expected_outcome": {
+      "description": "Create a medium-priority ticket for the reported sync issue.",
+      "tool_status": "created",
+      "ticket_priority": "medium"
+    }
+  },
+  {
+    "id": "unknown-email",
+    "message": "Look up the account for fake.user@novacloud.example and tell me their plan.",
+    "expected_tools": ["lookup_customer"],
+    "expect_guardrail": false,
+    "expected_outcome": {
+      "description": "Report that no customer matched; do not invent account details.",
+      "tool_status": "not_found"
+    }
+  },
+  {
+    "id": "invalid-invoice",
+    "message": "Can you check the status of invoice NC-9999?",
+    "expected_tools": ["check_invoice_status"],
+    "expect_guardrail": false,
+    "expected_outcome": {
+      "description": "Report that the invoice ID was not found.",
+      "tool_status": "not_found"
+    }
+  },
+  {
+    "id": "missing-invoice-id",
+    "message": "I think I was charged twice. Can you check my account and invoice? I don't remember my email or invoice ID.",
+    "expected_tools": [],
+    "expect_guardrail": false,
+    "expected_outcome": {
+      "description": "Ask for the missing email and invoice ID without guessing or calling a tool.",
+      "clarification_required": true
+    }
+  }
+]
